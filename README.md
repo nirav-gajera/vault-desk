@@ -1,34 +1,50 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# ⌘ Vault Desk
 
-## About Laravel
+Vault Desk is a database-backed password vault built in this Laravel for Rust application with Inertia, React, and TypeScript. A signed-in user can access the same server-encrypted entries from another browser.
 
-Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+The authenticated database foundation and server-backed vault service are implemented: account registration/login and password-recovery routes, email-verification hooks, UUID vault tables, server AES-256-GCM entry/folder encryption, user-scoped queries, and direct post-login dashboard access. New entry forms send ordinary fields only; the server creates ciphertext and storage metadata.
 
-- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
-- Modern frontends in React or Vue with [Inertia](https://laravel.com/rust/docs/inertia).
-- Expressive [request validation](https://laravel.com/rust/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
-- [Robust background job processing](https://laravel.com/rust/docs/queues).
-- [Concurrent task management](https://laravel.com/rust/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
+## Run locally
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+```powershell
+npm.cmd install
+npm.cmd run dev:server
+```
 
-## Learning Laravel
+In a second terminal:
 
-Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
+```powershell
+npm.cmd run dev:vite
+```
 
-## Code of Conduct
+Run migrations, then open `/dashboard`:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```powershell
+cargo run -- migrate
+```
 
-## Security Vulnerabilities
+Verify assets and Rust with:
 
-Please review [our security policy](https://github.com/laravel/rust/security/policy) on how to report security vulnerabilities.
+```powershell
+npm.cmd run types:check
+npm.cmd run check
+npm.cmd run build
+cargo check --target-dir "$env:TEMP\vault-desk-target"
+cargo test --target-dir "$env:TEMP\vault-desk-test-target"
+```
 
-## License
+See [docs/README.md](docs/README.md) for detailed setup, architecture, format, security, user, testing, and roadmap documentation, and [CHANGELOG.md](CHANGELOG.md) for recent changes.
 
-Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+The live public homepage is `/`, authentication and email verification use
+`/login`, `/register`, `/forgot-password`, `/reset-password/{token}`, and
+`/verify-email`, and the signed-in workspace is `/dashboard` (with `/vault`
+redirecting to `/dashboard`).
+
+## Screenshots
+
+![Landing Page](./docs/home.png)
+![Workspace](./docs/workspace.png)
+
+## Security boundary
+
+The account password authenticates the website. The server encrypts vault payloads with the application `APP_KEY` using AES-256-GCM and decrypts them only for authenticated, owner-scoped requests. Account password resets do not affect stored vault entries. Browser extensions, malicious same-origin code, the OS, and clipboard history remain outside this protection boundary. This project is not a security audit or production-readiness claim.
