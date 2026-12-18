@@ -46,3 +46,15 @@ Load the relevant skill under `.agents/skills/` when working on these areas:
 - `testing-laravel-rust-apps` — Writing feature tests, database/factory/seeder setup, faking subsystems, and testing jobs and scheduled code directly.
 - `inertia-frontend` — Building Inertia v3 + React + TypeScript pages, forms, shared props, and Vite Plus assets.
 - `upgrading-laravel-rust` — Upgrading `laravel-rust` to the latest release and applying applicable changes from the bundled `docs/upgrade.md`.
+
+## Vault Desk documentation rules
+
+Before editing Vault Desk, read `README.md` and the relevant files in `docs/`.
+Before UI work, read `design.md` and treat its product model, tokens, layouts,
+states, and viewport checks as the design specification. Update `design.md`
+when an intentional design decision changes.
+Keep implementation and verified tests as the source of truth. When a change
+affects behavior, setup, encrypted data formats, security properties, or test
+commands, update the affected documentation in the same change. Never place
+vault secrets in Laravel/Inertia props, URLs, logs, analytics, browser storage
+outside the encrypted vault, or network requests.
