@@ -125,7 +125,7 @@ async fn ensure_vault(user_id: u64) -> laravel::Result<Vault> {
     if let Some(vault) = Vault::query().filter(Vault::user_id.eq(user_id)).first().await? {
         return Ok(vault);
     }
-    Ok(create!(Vault {
+    create!(Vault {
         user_id,
         format_version: 2,
         kdf_algorithm: "APP_KEY-AES-256-GCM",
@@ -134,11 +134,11 @@ async fn ensure_vault(user_id: u64) -> laravel::Result<Vault> {
         wrapped_data_key: "",
         record_version: 1,
     })
-    .await?)
+    .await
 }
 
 fn encrypt<T: Serialize>(payload: &T) -> laravel::Result<String> {
-    Ok(crypt::encrypt(payload)?)
+    crypt::encrypt(payload)
 }
 
 fn decrypt<T: for<'de> Deserialize<'de>>(ciphertext: &str) -> Option<T> {
@@ -333,11 +333,11 @@ pub async fn delete_folder(
 }
 
 async fn owned_entry(user_id: u64, id: Uuid) -> laravel::Result<VaultEntry> {
-    Ok(VaultEntry::query()
+    VaultEntry::query()
         .filter(VaultEntry::id.eq(id))
         .filter(VaultEntry::user_id.eq(user_id))
         .first_or_fail()
-        .await?)
+        .await
 }
 
 fn entry_response(entry: VaultEntry) -> EntryResponse {
